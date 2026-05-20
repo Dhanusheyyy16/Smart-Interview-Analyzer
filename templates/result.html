@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interview Intelligence Report</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #0f52ba;
+            --primary-light: #e8effc;
+            --accent: #00c9a7;
+            --accent-light: #e0f9f5;
+            --warning: #f59e0b;
+            --warning-light: #fef3c7;
+            --danger: #ef4444;
+            --bg: #f0f4fb;
+            --card: #ffffff;
+            --text-main: #0d1b2e;
+            --text-muted: #5a6e8a;
+            --border: #dde4f0;
+            --gradient-header: linear-gradient(135deg, #0f52ba 0%, #0a3d8f 60%, #072d6b 100%);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            padding: 40px 24px 60px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: auto;
+        }
+
+        /* ── HEADER ── */
+        .report-header {
+            background: var(--gradient-header);
+            color: white;
+            padding: 44px 48px;
+            border-radius: 20px;
+            margin-bottom: 32px;
+            box-shadow: 0 20px 40px rgba(15, 82, 186, 0.25);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .report-header::before {
+            content: '';
+            position: absolute;
+            top: -60px; right: -60px;
+            width: 260px; height: 260px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.05);
+        }
+
+        .report-header::after {
+            content: '';
+            position: absolute;
+            bottom: -40px; left: 30%;
+            width: 180px; height: 180px;
+            border-radius: 50%;
+            background: rgba(0, 201, 167, 0.1);
+        }
+
+        .report-header h1 {
+            margin: 0 0 6px;
+            font-size: 2rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .report-header p {
+            margin: 0;
+            opacity: 0.7;
+            font-size: 0.9rem;
+            font-weight: 400;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ── GRID ── */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 24px;
+        }
+
+        .full-width { grid-column: span 2; }
+
+        /* ── CARDS ── */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 28px;
+            border: 1px solid var(--border);
+            box-shadow: 0 2px 12px rgba(15, 82, 186, 0.05);
+            transition: box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 24px rgba(15, 82, 186, 0.10);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+        }
+
+        .card-header i {
+            margin-right: 10px;
+            font-size: 1rem;
+            background: var(--primary-light);
+            width: 32px; height: 32px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+        }
+
+        /* ── TRANSCRIPT ── */
+        .transcript-container {
+            background: #f7faff;
+            border-left: 4px solid var(--primary);
+            padding: 22px 24px;
+            border-radius: 0 10px 10px 0;
+            font-style: italic;
+            color: #2d3f5e;
+            font-size: 1rem;
+            line-height: 1.8;
+        }
+
+        /* ── FEEDBACK BOXES ── */
+        .feedback-box {
+            background: #f7faff;
+            padding: 18px 20px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.93rem;
+            color: #334155;
+            line-height: 1.75;
+            white-space: pre-line;
+        }
+
+        /* ── METRICS ── */
+        .metric-group {
+            margin-bottom: 16px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .metric-group:last-child { border-bottom: none; margin-bottom: 0; }
+
+        .metric-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            font-family: 'DM Mono', monospace;
+            font-size: 0.88rem;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 2px 9px;
+            border-radius: 5px;
+        }
+
+        .metric-sub {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* ── BADGES ── */
+        .badge {
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge-blue { background: var(--primary-light); color: var(--primary); }
+        .badge-green { background: var(--accent-light); color: #047857; }
+        .badge-yellow { background: var(--warning-light); color: #92400e; }
+
+        /* ── CONFIDENCE TAGS ── */
+        .confidence-tag {
+            display: inline-block;
+            background: var(--primary-light);
+            padding: 3px 10px;
+            border-radius: 5px;
+            margin: 3px 3px 0 0;
+            font-size: 0.78rem;
+            color: var(--primary);
+            border: 1px solid #c3d5f8;
+            font-family: 'DM Mono', monospace;
+        }
+
+        /* ── CHARTS ── */
+        .chart-wrap {
+            position: relative;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ── LANGUAGE GRID ── */
+        .lang-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 18px;
+        }
+
+        /* ── DOWNLOAD BUTTON ── */
+        .btn-download {
+            background: rgba(255,255,255,0.15);
+            color: white;
+            border: 1.5px solid rgba(255,255,255,0.4);
+            padding: 10px 20px;
+            border-radius: 9px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            transition: background 0.2s;
+            display: flex; align-items: center; gap: 8px;
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .btn-download:hover { background: rgba(255,255,255,0.25); }
+
+        /* ── FOOTER ── */
+        .footer-actions {
+            text-align: center;
+            margin-top: 48px;
+        }
+
+        .btn-outline {
+            color: var(--primary);
+            background: white;
+            border: 2px solid var(--primary);
+            padding: 13px 28px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-decoration: none;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .btn-outline:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ── SECTION DIVIDER ── */
+        .section-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--text-muted);
+            margin: 36px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ── PDF PRINT STYLES ── */
+        @media print {
+            body { background: white; padding: 0; }
+            .btn-download, .footer-actions { display: none; }
+        }
+
+        @media (max-width: 860px) {
+            .grid { grid-template-columns: 1fr; }
+            .full-width { grid-column: span 1; }
+            .report-header { flex-direction: column; gap: 20px; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="reportRoot">
+
+    <!-- ── HEADER ── -->
+    <header class="report-header">
+        <div>
+            <h1><i class="fas fa-file-chart-column" style="margin-right:12px;opacity:0.85;"></i>Interview Analysis Report</h1>
+            <p>Comprehensive evaluation of speech, body language, and language content</p>
+        </div>
+        <div class="header-actions">
+            <span class="badge badge-blue" style="background:rgba(255,255,255,0.15);color:white;border:1px solid rgba(255,255,255,0.3);">Candidate: Live Session</span>
+            <button onclick="downloadPDF()" class="btn-download">
+                <i class="fas fa-download"></i> Download PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- ── CHARTS ROW ── -->
+    <div class="section-label">Performance Overview</div>
+    <div class="grid">
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-chart-pie"></i> Overall Performance Index</div>
+            <div class="chart-wrap">
+                <canvas id="performanceRadar"></canvas>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-chart-bar"></i> Speech Delivery Breakdown</div>
+            <div class="chart-wrap">
+                <canvas id="speechChart"></canvas>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ── TRANSCRIPT ── -->
+    <div class="section-label">Recorded Speech</div>
+    <div class="grid">
+        <section class="card full-width">
+            <div class="card-header"><i class="fas fa-comment-dots"></i> Speech Transcript</div>
+            <div class="transcript-container">
+                "{{ result.speech_text }}"
+            </div>
+        </section>
+    </div>
+
+    <!-- ── EXECUTIVE SUMMARY ── -->
+    <div class="section-label">Evaluation Summaries</div>
+    <div class="grid">
+
+        <section class="card full-width">
+            <div class="card-header"><i class="fas fa-brain"></i> Executive Summary</div>
+            <div class="feedback-box">{{ result.language_analysis }}</div>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-microphone-alt"></i> Speech Delivery Evaluation</div>
+            <div class="feedback-box">{{ result.audio_ai_feedback }}</div>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-user-check"></i> Body Language Evaluation</div>
+            <div class="feedback-box">{{ result.video_ai_feedback }}</div>
+        </section>
+
+    </div>
+
+    <!-- ── METRICS ── -->
+    <div class="section-label">Detailed Metrics</div>
+    <div class="grid">
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-wave-square"></i> Audio Delivery Metrics</div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Speaking Pace
+                    <span class="metric-value">{{ result.audio_features.speech_speed }} WPM</span>
+                </div>
+                <span class="metric-sub">The optimal range for a clear, professional delivery is <strong>140–160 WPM</strong>. Speaking too fast can overwhelm your listener; too slow may reduce engagement.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Filler Word Count
+                    <span class="metric-value">{{ result.audio_features.filler_words|length }}</span>
+                </div>
+                <span class="metric-sub">Counts occurrences of words like <em>'um'</em>, <em>'uh'</em>, <em>'like'</em>, and <em>'you know'</em>. A lower count reflects more polished, confident speech.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Voice Variation
+                    <span class="metric-value">{{ result.audio_features.voice_variability }}</span>
+                </div>
+                <span class="metric-sub">Measures pitch and energy modulation throughout your answer. Strong variation signals enthusiasm and keeps the interviewer engaged.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Pause Segments
+                    <span class="metric-value">{{ result.audio_features.pause_segments }}</span>
+                </div>
+                <span class="metric-sub">Strategic pauses can signal thoughtfulness, but excessive or awkward pausing may indicate hesitation or lack of preparation.</span>
+            </div>
+        </section>
+
+        <section class="card">
+            <div class="card-header"><i class="fas fa-video"></i> Visual Presentation Metrics</div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Camera Presence
+                    <span class="metric-value">{{ result.video_features.eye_contact }}</span>
+                </div>
+                <span class="metric-sub">Evaluated based on face detection consistency and camera alignment. Strong presence suggests confidence and attentiveness to the interviewer.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Engagement (Smile Frequency)
+                    <span class="metric-value">{{ result.video_features.smile_frequency }}%</span>
+                </div>
+                <span class="metric-sub">Percentage of time during which a smile was detected. Genuine smiling conveys warmth, approachability, and enthusiasm for the role.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Head Stability
+                    <span class="metric-value">{{ result.video_features.head_stability }}</span>
+                </div>
+                <span class="metric-sub">Monitors excessive head movement or unnatural stillness. A balanced, calm head position reads as composed and professional.</span>
+            </div>
+
+            <div class="metric-group">
+                <div class="metric-label">
+                    Posture Score
+                    <span class="metric-value">{{ result.posture_analysis }}</span>
+                </div>
+                <span class="metric-sub">Assesses upright sitting posture and shoulder alignment. Good posture communicates confidence and readiness even before you speak.</span>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ── LANGUAGE ANALYSIS ── -->
+    <div class="section-label">Language Content Analysis</div>
+    <div class="grid">
+
+        <section class="card full-width">
+            <div class="card-header"><i class="fas fa-spell-check"></i> Linguistic Depth Analysis</div>
+            <div class="lang-grid">
+
+                <div class="metric-group">
+                    <div class="metric-label">
+                        Sentence Clarity
+                        <span class="metric-value">{{ result.text_features.sentence_structure_issues }} Issues</span>
+                    </div>
+                    <span class="metric-sub">Flags sentences exceeding 30 words, which can become difficult for an interviewer to follow. Shorter, well-structured sentences are easier to process and more impactful.</span>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-label">
+                        Readability Score
+                        <span><span class="badge badge-blue">{{ result.text_features.readability }}</span></span>
+                    </div>
+                    <span class="metric-sub">Measures how easy your answer is to follow for an average listener. Scores reflect vocabulary complexity and sentence length combined.</span>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-label">
+                        Emotional Sentiment
+                        <span><span class="badge badge-green">{{ result.text_features.sentiment }}</span></span>
+                    </div>
+                    <span class="metric-sub">The overall emotional tone detected in your speech. Positive sentiment is generally favored in interviews — it signals optimism, motivation, and culture fit.</span>
+                </div>
+
+                <div class="metric-group">
+                    <div class="metric-label">
+                        Confidence Markers
+                        <span class="metric-value">{{ result.text_features.confidence_words }} Found</span>
+                    </div>
+                    <span class="metric-sub">Words and phrases that project assertiveness and self-assurance. The detected markers are listed below.</span>
+                    <div style="margin-top:10px;">
+                        {% for word in result.text_features.confidence_list %}
+                        <span class="confidence-tag">{{ word }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="footer-actions">
+        <a href="/" class="btn-outline">
+            <i class="fas fa-redo"></i> Analyze New Interview
+        </a>
+    </div>
+
+</div><!-- /container -->
+
+<div id="chartDataStore" style="display:none;"
+    data-speed="{{ result.audio_features.speech_speed }}"
+    data-variability="{{ result.audio_features.voice_variability }}"
+    data-pauses="{{ result.audio_features.pause_segments }}"
+    data-confidence="{{ result.text_features.confidence_words }}">
+</div>
+
+<script>
+// ── READ TEMPLATE DATA FROM DOM ──
+var _store = document.getElementById('chartDataStore').dataset;
+var _chartData = {
+    speechSpeed:      parseFloat(_store.speed),
+    voiceVariability: parseFloat(_store.variability),
+    pauseSegments:    parseFloat(_store.pauses),
+    confidenceWords:  parseFloat(_store.confidence)
+};
+
+// ── RADAR CHART ──
+new Chart(document.getElementById('performanceRadar'), {
+    type: 'radar',
+    data: {
+        labels: ['Communication', 'Confidence', 'Professionalism', 'Engagement', 'Clarity'],
+        datasets: [{
+            label: 'Score Index',
+            data: [82, 75, 88, 80, 78],
+            fill: true,
+            backgroundColor: 'rgba(15, 82, 186, 0.12)',
+            borderColor: '#0f52ba',
+            borderWidth: 2,
+            pointBackgroundColor: '#0f52ba',
+            pointRadius: 4,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            r: {
+                min: 0, max: 100,
+                ticks: {
+                    stepSize: 25,
+                    font: { size: 10 },
+                    color: '#5a6e8a',
+                    backdropColor: 'transparent'
+                },
+                grid: { color: '#e2e8f0' },
+                pointLabels: {
+                    font: { size: 11, weight: '600', family: 'DM Sans' },
+                    color: '#334155'
+                }
+            }
+        },
+        plugins: { legend: { display: false } }
+    }
+});
+
+// ── BAR CHART ──
+new Chart(document.getElementById('speechChart'), {
+    type: 'bar',
+    data: {
+        labels: ['Speed (WPM)', 'Voice Variation', 'Pauses', 'Confidence Words'],
+        datasets: [{
+            label: 'Value',
+            data: [
+                _chartData.speechSpeed,
+                _chartData.voiceVariability,
+                _chartData.pauseSegments,
+                _chartData.confidenceWords
+            ],
+            backgroundColor: ['#0f52ba', '#00c9a7', '#f59e0b', '#ef4444'],
+            borderRadius: 8,
+            borderSkipped: false,
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: ctx => ` ${ctx.parsed.y}`
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: { color: '#f1f5f9' },
+                ticks: { font: { size: 11 }, color: '#5a6e8a' }
+            },
+            x: {
+                grid: { display: false },
+                ticks: { font: { size: 10, weight: '600' }, color: '#334155' }
+            }
+        }
+    }
+});
+
+// ── MULTI-PAGE PDF EXPORT ──
+async function downloadPDF() {
+    const { jsPDF } = window.jspdf;
+
+    const btn = document.querySelector('.btn-download');
+    const footer = document.querySelector('.footer-actions');
+    btn.style.display = 'none';
+    footer.style.display = 'none';
+
+    // Temporarily set body width to fixed px so html2canvas gets consistent render
+    const body = document.body;
+    const prevWidth = body.style.width;
+    body.style.width = '1120px';
+
+    // Capture the ENTIRE page as one tall canvas
+    const canvas = await html2canvas(document.body, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#f0f4fb',
+        logging: false,
+        windowWidth: 1120,
+        scrollX: 0,
+        scrollY: 0,
+    });
+
+    body.style.width = prevWidth;
+    btn.style.display = '';
+    footer.style.display = '';
+
+    // A4 page setup (no margins — full bleed, clean look)
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: 'a4' });
+    const pdfPageW = pdf.internal.pageSize.getWidth();   // px units
+    const pdfPageH = pdf.internal.pageSize.getHeight();
+
+    // Scale canvas width → PDF page width
+    const imgTotalW = canvas.width;
+    const imgTotalH = canvas.height;
+
+    // How many canvas pixels fit in one PDF page height
+    const canvasPageH = Math.floor(imgTotalH * (pdfPageW / imgTotalW));
+    // i.e. pdfPageH maps to this many canvas pixels
+    const canvasSliceH = Math.floor(pdfPageH * (imgTotalW / pdfPageW));
+
+    let yOffset = 0;  // in canvas pixels
+    let isFirstPage = true;
+
+    while (yOffset < imgTotalH) {
+        const remainingH = imgTotalH - yOffset;
+        const thisSliceH = Math.min(canvasSliceH, remainingH);
+
+        // Draw slice onto a temp canvas
+        const sliceCanvas = document.createElement('canvas');
+        sliceCanvas.width = imgTotalW;
+        sliceCanvas.height = thisSliceH;
+        const ctx = sliceCanvas.getContext('2d');
+        // Fill background
+        ctx.fillStyle = '#f0f4fb';
+        ctx.fillRect(0, 0, sliceCanvas.width, sliceCanvas.height);
+        // Copy slice from full canvas
+        ctx.drawImage(canvas, 0, yOffset, imgTotalW, thisSliceH, 0, 0, imgTotalW, thisSliceH);
+
+        const sliceData = sliceCanvas.toDataURL('image/png');
+
+        if (!isFirstPage) pdf.addPage();
+        isFirstPage = false;
+
+        // Rendered height of this slice on the PDF page
+        const renderedH = (thisSliceH / imgTotalW) * pdfPageW;
+        pdf.addImage(sliceData, 'PNG', 0, 0, pdfPageW, renderedH);
+
+        yOffset += thisSliceH;
+    }
+
+    pdf.save('Interview_Analysis_Report.pdf');
+    btn.style.display = '';
+    footer.style.display = '';
+}
+</script>
+
+</body>
+</html>

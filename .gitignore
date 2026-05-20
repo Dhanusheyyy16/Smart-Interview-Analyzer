@@ -1,0 +1,17 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+uploads/
+*.wav
+*.mp4
+*.avi
+.DS_Store
+.idea/
+.vscode/
+*.egg-info/
+dist/
+build/
